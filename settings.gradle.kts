@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "likwid"
 include(":app")
+include(":liquidglass")
