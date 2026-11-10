@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.itsomkar30.liquidglass.core.LiquidGlassType
 import com.github.itsomkar30.liquidglass.internal.GlassSettings
 import com.github.itsomkar30.liquidglass.internal.NavBarLayout
 import com.github.itsomkar30.liquidglass.internal.NavBarShaderRenderer
@@ -55,15 +56,6 @@ import com.github.itsomkar30.liquidglass.internal.NavProfileIcon
 import com.github.itsomkar30.liquidglass.internal.NavSearchIcon
 import com.github.itsomkar30.liquidglass.internal.drawFallbackGlass
 import com.github.itsomkar30.liquidglass.internal.navBarGeometry
-
-/** Material the bar is made of. */
-public enum class LiquidGlassType {
-    /** Clear glass: edge refraction, dispersion, rim light (iOS 26 style). */
-    Liquid,
-
-    /** Frosted glass: wide blur and a milky tint, no refraction. */
-    Frosted
-}
 
 /** Shape of the bar. */
 public enum class LiquidNavBarStyle {

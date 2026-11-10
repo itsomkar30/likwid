@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.github.itsomkar30.liquidglass.navbar.DefaultLiquidNavItems
 import com.github.itsomkar30.liquidglass.navbar.LiquidGlassNavBarDefaults
 import com.github.itsomkar30.liquidglass.navbar.LiquidGlassNavBarHost
-import com.github.itsomkar30.liquidglass.navbar.LiquidGlassType
+import com.github.itsomkar30.liquidglass.core.LiquidGlassType
 import com.github.itsomkar30.liquidglass.navbar.LiquidNavBarStyle
 import com.github.itsomkar30.likwid.ui.theme.LikwidTheme
 import kotlin.math.roundToInt
@@ -59,31 +59,51 @@ class MainActivity : ComponentActivity() {
                 // null = the glass type's default blur
                 var blurDp by remember { mutableStateOf<Float?>(null) }
                 var useShader by remember { mutableStateOf(true) }
+                // 0 = nav bar playground, 1 = engine spike (Modifier.liquidGlass)
+                var mode by remember { mutableIntStateOf(0) }
 
                 Box(Modifier.fillMaxSize()) {
-                    LiquidGlassNavBarHost(
-                        items = DefaultLiquidNavItems,
-                        selectedIndex = selected,
-                        onSelect = { selected = it },
-                        glassType = glassType,
-                        barStyle = barStyle,
-                        blur = blurDp?.dp ?: Dp.Unspecified,
-                        enableShader = useShader
-                    ) {
-                        Backdrop()
+                    if (mode == 0) {
+                        LiquidGlassNavBarHost(
+                            items = DefaultLiquidNavItems,
+                            selectedIndex = selected,
+                            onSelect = { selected = it },
+                            glassType = glassType,
+                            barStyle = barStyle,
+                            blur = blurDp?.dp ?: Dp.Unspecified,
+                            enableShader = useShader
+                        ) {
+                            Backdrop()
+                        }
+
+                        NavBarPlayground(
+                            glassType = glassType,
+                            onGlassType = { glassType = it; blurDp = null },
+                            barStyle = barStyle,
+                            onBarStyle = { barStyle = it },
+                            useShader = useShader,
+                            onUseShader = { useShader = it },
+                            blurDp = blurDp ?: LiquidGlassNavBarDefaults.blurFor(glassType).value,
+                            onBlur = { blurDp = it },
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 56.dp)
+                        )
+                    } else {
+                        EngineSpike()
                     }
 
-                    NavBarPlayground(
-                        glassType = glassType,
-                        onGlassType = { glassType = it; blurDp = null },
-                        barStyle = barStyle,
-                        onBarStyle = { barStyle = it },
-                        useShader = useShader,
-                        onUseShader = { useShader = it },
-                        blurDp = blurDp ?: LiquidGlassNavBarDefaults.blurFor(glassType).value,
-                        onBlur = { blurDp = it },
-                        modifier = Modifier.align(Alignment.TopCenter)
-                    )
+                    // Screen switch, always on top
+                    Row(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .statusBarsPadding()
+                            .padding(start = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("NavBar") })
+                        FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Engine") })
+                    }
                 }
             }
         }
@@ -159,7 +179,7 @@ private fun NavBarPlayground(
 // ============================================================================
 
 @Composable
-private fun Backdrop() {
+internal fun Backdrop() {
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
             val half = size.width / 2f

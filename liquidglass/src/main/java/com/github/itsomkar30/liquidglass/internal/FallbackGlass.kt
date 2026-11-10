@@ -102,7 +102,7 @@ internal fun DrawScope.drawFallbackGlass(
 }
 
 /** Bright on the lit (top-left) and opposite (bottom-right) edges, faint on the sides. */
-private fun rimBrush(topLeft: Offset, size: Size, tint: Color, peak: Float): Brush =
+internal fun rimBrush(topLeft: Offset, size: Size, tint: Color, peak: Float): Brush =
     Brush.linearGradient(
         colorStops = arrayOf(
             0f to Color.White.copy(alpha = peak),
