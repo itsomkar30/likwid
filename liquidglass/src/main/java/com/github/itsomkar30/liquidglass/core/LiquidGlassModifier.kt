@@ -27,22 +27,21 @@ import kotlin.math.roundToInt
  * Turns any composable into a glass surface: it blurs and refracts whatever
  * [liquidGlassSource] content is behind it, then draws its own content on top.
  *
- * On API 33+ this is an AGSL shader. Below that (or with [enableShader] =
- * false) it falls back to a translucent tinted surface with the same shape.
+ * On API 33+ this is an AGSL shader. Below that (or with
+ * [LiquidGlassStyle.enableShader] = false) it falls back to a translucent
+ * tinted surface with the same shape.
  *
  * @param state the same state passed to [liquidGlassSource].
  * @param cornerRadius corner radius; [Dp.Infinity] makes a pill / circle.
  * @param style look of the glass, see [LiquidGlassStyle].
  * @param shadow draw a soft drop shadow around the surface.
- * @param enableShader set false to force the simple fallback look.
  */
 public fun Modifier.liquidGlass(
     state: LiquidGlassState,
     cornerRadius: Dp = Dp.Infinity,
     style: LiquidGlassStyle = LiquidGlassStyle(),
     shadow: Boolean = true,
-    enableShader: Boolean = true,
-): Modifier = this then LiquidGlassElement(state, cornerRadius, style, shadow, enableShader)
+): Modifier = this then LiquidGlassElement(state, cornerRadius, style, shadow)
 
 /** Space around the surface inside its layer: room for the blur reach and the shadow. */
 private val SURFACE_MARGIN = 32.dp
@@ -52,11 +51,10 @@ internal data class LiquidGlassElement(
     val cornerRadius: Dp,
     val style: LiquidGlassStyle,
     val shadow: Boolean,
-    val enableShader: Boolean,
 ) : ModifierNodeElement<LiquidGlassNode>() {
-    override fun create() = LiquidGlassNode(state, cornerRadius, style, shadow, enableShader)
+    override fun create() = LiquidGlassNode(state, cornerRadius, style, shadow)
     override fun update(node: LiquidGlassNode) {
-        node.update(state, cornerRadius, style, shadow, enableShader)
+        node.update(state, cornerRadius, style, shadow)
     }
 }
 
@@ -65,7 +63,6 @@ internal class LiquidGlassNode(
     private var cornerRadius: Dp,
     private var style: LiquidGlassStyle,
     private var shadow: Boolean,
-    private var enableShader: Boolean,
 ) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
 
     private var layer: GraphicsLayer? = null
@@ -90,19 +87,17 @@ internal class LiquidGlassNode(
         cornerRadius: Dp,
         style: LiquidGlassStyle,
         shadow: Boolean,
-        enableShader: Boolean,
     ) {
         this.state = state
         this.cornerRadius = cornerRadius
         this.style = style
         this.shadow = shadow
-        this.enableShader = enableShader
         updateRenderer()
         invalidateDraw()
     }
 
     private fun updateRenderer() {
-        renderer = if (enableShader && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        renderer = if (style.enableShader && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             renderer ?: GlassSurfaceRenderer()
         } else {
             null

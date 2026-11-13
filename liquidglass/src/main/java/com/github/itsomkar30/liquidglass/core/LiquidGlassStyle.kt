@@ -35,6 +35,8 @@ public object LiquidGlassDefaults {
  *             Clamped to [LiquidGlassDefaults.MaxBlur].
  * @param refraction lens bending strength, 0 (flat) .. 2. Ignored by Frosted glass.
  * @param tint colour of the glass; its alpha scales the tint amount.
+ * @param enableShader false forces the simple fallback look even on API 33+
+ *                     (low-end devices, or to compare looks).
  */
 @Immutable
 public class LiquidGlassStyle(
@@ -42,6 +44,7 @@ public class LiquidGlassStyle(
     public val blur: Dp = Dp.Unspecified,
     public val refraction: Float = 1f,
     public val tint: Color = Color.White,
+    public val enableShader: Boolean = true,
 ) {
     /** Blur actually used: the default for [type] if unspecified, clamped to the max. */
     internal val resolvedBlur: Dp
@@ -50,13 +53,15 @@ public class LiquidGlassStyle(
 
     override fun equals(other: Any?): Boolean =
         other is LiquidGlassStyle && type == other.type && blur == other.blur &&
-            refraction == other.refraction && tint == other.tint
+            refraction == other.refraction && tint == other.tint &&
+            enableShader == other.enableShader
 
     override fun hashCode(): Int {
         var result = type.hashCode()
         result = 31 * result + blur.hashCode()
         result = 31 * result + refraction.hashCode()
         result = 31 * result + tint.hashCode()
+        result = 31 * result + enableShader.hashCode()
         return result
     }
 }

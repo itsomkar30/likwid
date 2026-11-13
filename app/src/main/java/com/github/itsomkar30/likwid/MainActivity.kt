@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                 // null = the glass type's default blur
                 var blurDp by remember { mutableStateOf<Float?>(null) }
                 var useShader by remember { mutableStateOf(true) }
-                // 0 = nav bar playground, 1 = engine spike (Modifier.liquidGlass)
+                // 0 = nav bar playground, 1 = engine spike, 2 = widgets gallery
                 var mode by remember { mutableIntStateOf(0) }
 
                 Box(Modifier.fillMaxSize()) {
@@ -89,8 +89,10 @@ class MainActivity : ComponentActivity() {
                                 .align(Alignment.TopCenter)
                                 .padding(top = 56.dp)
                         )
-                    } else {
+                    } else if (mode == 1) {
                         EngineSpike()
+                    } else {
+                        WidgetsDemo()
                     }
 
                     // Screen switch, always on top
@@ -103,6 +105,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("NavBar") })
                         FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Engine") })
+                        FilterChip(selected = mode == 2, onClick = { mode = 2 }, label = { Text("Widgets") })
                     }
                 }
             }

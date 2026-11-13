@@ -42,7 +42,7 @@ internal fun EngineSpike(modifier: Modifier = Modifier) {
     val glass = rememberLiquidGlassState()
     var type by remember { mutableStateOf(LiquidGlassType.Liquid) }
     var useShader by remember { mutableStateOf(true) }
-    val style = remember(type) { LiquidGlassStyle(type = type) }
+    val style = remember(type, useShader) { LiquidGlassStyle(type = type, enableShader = useShader) }
 
     Box(modifier.fillMaxSize()) {
         // The content the glass sees. Must come before the glass surfaces.
@@ -55,7 +55,7 @@ internal fun EngineSpike(modifier: Modifier = Modifier) {
             width = 240,
             height = 130,
             corner = 32,
-            glass = glass, style = style, useShader = useShader
+            glass = glass, style = style
         ) {
             Text("Glass card\ndrag me", color = Color.White, fontSize = 18.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
@@ -66,7 +66,7 @@ internal fun EngineSpike(modifier: Modifier = Modifier) {
             width = 180,
             height = 64,
             corner = -1,   // pill
-            glass = glass, style = style, useShader = useShader
+            glass = glass, style = style
         ) {
             Text("Button", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
         }
@@ -76,7 +76,7 @@ internal fun EngineSpike(modifier: Modifier = Modifier) {
             width = 96,
             height = 96,
             corner = -1,   // circle
-            glass = glass, style = style, useShader = useShader
+            glass = glass, style = style
         ) {
             Text("●", color = Color.White, fontSize = 22.sp)
         }
@@ -111,7 +111,6 @@ private fun DraggableGlass(
     corner: Int,
     glass: com.github.itsomkar30.liquidglass.core.LiquidGlassState,
     style: LiquidGlassStyle,
-    useShader: Boolean,
     content: @Composable () -> Unit
 ) {
     var offset by remember { mutableStateOf(initial) }
@@ -122,8 +121,7 @@ private fun DraggableGlass(
             .liquidGlass(
                 state = glass,
                 cornerRadius = if (corner < 0) androidx.compose.ui.unit.Dp.Infinity else corner.dp,
-                style = style,
-                enableShader = useShader
+                style = style
             )
             .pointerInput(Unit) {
                 detectDragGestures { change, drag ->
