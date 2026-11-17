@@ -59,40 +59,41 @@ class MainActivity : ComponentActivity() {
                 // null = the glass type's default blur
                 var blurDp by remember { mutableStateOf<Float?>(null) }
                 var useShader by remember { mutableStateOf(true) }
-                // 0 = nav bar playground, 1 = engine spike, 2 = widgets gallery
-                var mode by remember { mutableIntStateOf(0) }
+                // 0 = nav bar, 1 = engine, 2 = widgets, 3 = component gallery
+                var mode by remember { mutableIntStateOf(3) }
 
                 Box(Modifier.fillMaxSize()) {
-                    if (mode == 0) {
-                        LiquidGlassNavBarHost(
-                            items = DefaultLiquidNavItems,
-                            selectedIndex = selected,
-                            onSelect = { selected = it },
-                            glassType = glassType,
-                            barStyle = barStyle,
-                            blur = blurDp?.dp ?: Dp.Unspecified,
-                            enableShader = useShader
-                        ) {
-                            Backdrop()
-                        }
+                    when (mode) {
+                        0 -> {
+                            LiquidGlassNavBarHost(
+                                items = DefaultLiquidNavItems,
+                                selectedIndex = selected,
+                                onSelect = { selected = it },
+                                glassType = glassType,
+                                barStyle = barStyle,
+                                blur = blurDp?.dp ?: Dp.Unspecified,
+                                enableShader = useShader
+                            ) {
+                                Backdrop()
+                            }
 
-                        NavBarPlayground(
-                            glassType = glassType,
-                            onGlassType = { glassType = it; blurDp = null },
-                            barStyle = barStyle,
-                            onBarStyle = { barStyle = it },
-                            useShader = useShader,
-                            onUseShader = { useShader = it },
-                            blurDp = blurDp ?: LiquidGlassNavBarDefaults.blurFor(glassType).value,
-                            onBlur = { blurDp = it },
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 56.dp)
-                        )
-                    } else if (mode == 1) {
-                        EngineSpike()
-                    } else {
-                        WidgetsDemo()
+                            NavBarPlayground(
+                                glassType = glassType,
+                                onGlassType = { glassType = it; blurDp = null },
+                                barStyle = barStyle,
+                                onBarStyle = { barStyle = it },
+                                useShader = useShader,
+                                onUseShader = { useShader = it },
+                                blurDp = blurDp ?: LiquidGlassNavBarDefaults.blurFor(glassType).value,
+                                onBlur = { blurDp = it },
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 56.dp)
+                            )
+                        }
+                        1 -> EngineSpike()
+                        2 -> WidgetsDemo()
+                        3 -> ComponentGallery()
                     }
 
                     // Screen switch, always on top
@@ -100,12 +101,13 @@ class MainActivity : ComponentActivity() {
                         Modifier
                             .align(Alignment.TopStart)
                             .statusBarsPadding()
-                            .padding(start = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(start = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("NavBar") })
                         FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Engine") })
                         FilterChip(selected = mode == 2, onClick = { mode = 2 }, label = { Text("Widgets") })
+                        FilterChip(selected = mode == 3, onClick = { mode = 3 }, label = { Text("Gallery") })
                     }
                 }
             }
