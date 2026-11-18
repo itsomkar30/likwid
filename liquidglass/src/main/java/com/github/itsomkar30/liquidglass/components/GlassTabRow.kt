@@ -48,8 +48,8 @@ public object GlassTabDefaults {
     /** Default height of the tab row. */
     public val Height: Dp = 48.dp
 
-    /** Height of the animated selection indicator. */
-    public val IndicatorHeight: Dp = 3.dp
+    /** Vertical inset of the pill indicator from the row edges. */
+    public val IndicatorInset: Dp = 4.dp
 }
 
 /**
@@ -97,13 +97,13 @@ public fun GlassTabRow(
     state: LiquidGlassState = requireLiquidGlassState(),
     tabs: @Composable () -> Unit,
 ) {
+    @Suppress("UNUSED_VARIABLE")
     val indicatorColor =
         if (contentColor.isUnspecified) GlassTheme.colorScheme.primary else contentColor
 
-    val indicatorHeightPx = with(LocalDensity.current) {
-        GlassTabDefaults.IndicatorHeight.toPx()
+    val indicatorInsetPx = with(LocalDensity.current) {
+        GlassTabDefaults.IndicatorInset.toPx()
     }
-    val indicatorCornerPx = indicatorHeightPx / 2f
 
     // Animate the indicator position as a float for smooth sliding.
     val animatedIndex by animateFloatAsState(
@@ -131,25 +131,22 @@ public fun GlassTabRow(
             content = tabs,
             modifier = Modifier
                 .drawBehind {
-                    // Draw the selection indicator at the bottom of the row.
+                    // Draw a filled pill indicator behind the selected tab,
+                    // similar to the nav bar's droplet style.
                     val count = tabCount.coerceAtLeast(1)
                     val tabWidthPx = size.width / count
-                    val indicatorPadding = tabWidthPx * 0.15f
-                    val indicatorX = animatedIndex * tabWidthPx + indicatorPadding
-                    val indicatorW = tabWidthPx - indicatorPadding * 2f
+                    val hPad = tabWidthPx * 0.08f
+                    val indicatorX = animatedIndex * tabWidthPx + hPad
+                    val indicatorW = tabWidthPx - hPad * 2f
+                    val indicatorH = size.height - indicatorInsetPx * 2f
+                    val cr = indicatorH / 2f
 
-                    if (indicatorW > 0f) {
+                    if (indicatorW > 0f && indicatorH > 0f) {
                         drawRoundRect(
-                            color = indicatorColor,
-                            topLeft = Offset(
-                                x = indicatorX,
-                                y = size.height - indicatorHeightPx,
-                            ),
-                            size = Size(
-                                width = indicatorW,
-                                height = indicatorHeightPx,
-                            ),
-                            cornerRadius = CornerRadius(indicatorCornerPx),
+                            color = Color.White.copy(alpha = 0.13f),
+                            topLeft = Offset(x = indicatorX, y = indicatorInsetPx),
+                            size = Size(width = indicatorW, height = indicatorH),
+                            cornerRadius = CornerRadius(cr),
                         )
                     }
                 },
