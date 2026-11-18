@@ -32,6 +32,7 @@ private const val GLASS_SURFACE_SRC = """
     uniform float3 tintColor;
     uniform float2 lightDir;
     uniform float3 shadowCfg;    // alpha, y offset px, reach px; alpha 0 = off
+    uniform float  blurTaps;     // 4..20: fewer taps = faster, set by blur size
 
     float sdRoundedBox(float2 p, float2 b, float r) {
         float2 q = abs(p) - (b - float2(r));
@@ -53,6 +54,7 @@ private const val GLASS_SURFACE_SRC = """
     }
 
     // Gaussian-weighted spiral disc blur; per-pixel rotation hides banding.
+    // blurTaps controls how many samples to take (4-20); fewer = faster.
     float3 blurDisc(float2 p, float r) {
         if (r < 0.75) return tap(p);
         float rot = fract(52.9829189 * fract(dot(p, float2(0.06711056, 0.00583715)))) * 6.2831853;
@@ -60,7 +62,8 @@ private const val GLASS_SURFACE_SRC = """
         float wsum = 1.0;
         for (int i = 0; i < 20; i++) {
             float fi = float(i) + 0.5;
-            float t = fi / 20.0;
+            if (fi >= blurTaps) break;
+            float t = fi / blurTaps;
             float rr = sqrt(t) * r;
             float a = fi * 2.39996323 + rot;
             float w = exp(-2.2 * t);
@@ -178,6 +181,16 @@ internal class GlassSurfaceRenderer {
         val sat = if (frosted) 1.5f else 1.4f
         val spec = if (frosted) 0.55f else 1f
 
+        // Adaptive tap count: small blur needs fewer texture lookups.
+        // Liquid default ≈ 5px → 8 taps; Frosted ≈ 35px → 20 taps.
+        val taps = when {
+            blurPx < 1f  -> 4f
+            blurPx < 10f -> 8f
+            blurPx < 25f -> 14f
+            else         -> 20f
+        }
+
+        shader.setFloatUniform("blurTaps", taps)
         shader.setFloatUniform("resolution", layerW, layerH)
         shader.setFloatUniform("center", margin + w / 2f, margin + h / 2f)
         shader.setFloatUniform("halfSize", w / 2f, h / 2f)
