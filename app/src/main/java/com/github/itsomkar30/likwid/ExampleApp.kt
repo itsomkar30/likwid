@@ -48,8 +48,8 @@ import com.github.itsomkar30.liquidglass.navbar.LiquidNavBarStyle
 import com.github.itsomkar30.liquidglass.navbar.LiquidNavItem
 import com.github.itsomkar30.liquidglass.theme.GlassTheme
 
-private val Ink = Color(0xFF1A1A2E)
-private val InkSoft = Color(0xFF3A3A5C)
+private val Ink = Color.White
+private val InkSoft = Color.White.copy(alpha = 0.7f)
 
 @Composable
 internal fun ExampleApp() {
@@ -272,7 +272,7 @@ private fun DockedTopBar(
                     text = title,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    style = TextStyle(color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 )
             }
             Row(
@@ -285,35 +285,71 @@ private fun DockedTopBar(
     }
 }
 
-// ── Light pastel backdrop ──
+// ── Vibrant backdrop with varied shapes for glass refraction ──
 @Composable
 private fun LightBackdrop() {
     Canvas(Modifier.fillMaxSize()) {
+        // Deep saturated gradient
         drawRect(
             brush = Brush.verticalGradient(
                 listOf(
-                    Color(0xFFF0E6FF),
-                    Color(0xFFE8F4FD),
-                    Color(0xFFFFF3E0),
-                    Color(0xFFE8F5E9),
-                    Color(0xFFF3E5F5),
+                    Color(0xFF1A0533),  // deep violet
+                    Color(0xFF0D3B66),  // navy
+                    Color(0xFF14746F),  // teal
+                    Color(0xFF0D3B66),  // navy
+                    Color(0xFF2E0854),  // plum
                 )
             )
         )
+
+        // Diagonal warm wash
         drawRect(
             brush = Brush.linearGradient(
-                colors = listOf(Color.Transparent, Color(0x18FFFFFF), Color.Transparent),
-                start = Offset(0f, size.height * 0.15f),
-                end = Offset(size.width, size.height * 0.5f)
+                colors = listOf(Color.Transparent, Color(0x30FF6F00), Color.Transparent),
+                start = Offset(0f, size.height * 0.4f),
+                end = Offset(size.width, size.height * 0.1f)
             )
         )
-        drawCircle(Color(0xFFFFAB91), 56.dp.toPx(), Offset(size.width * 0.15f, size.height * 0.12f))
-        drawCircle(Color(0xFFB39DDB), 42.dp.toPx(), Offset(size.width * 0.80f, size.height * 0.08f))
-        drawCircle(Color(0xFF81D4FA), 48.dp.toPx(), Offset(size.width * 0.60f, size.height * 0.30f))
-        drawCircle(Color(0xFFA5D6A7), 36.dp.toPx(), Offset(size.width * 0.22f, size.height * 0.50f))
-        drawCircle(Color(0xFFF48FB1), 44.dp.toPx(), Offset(size.width * 0.50f, size.height * 0.65f))
-        drawCircle(Color(0xFFFFCC80), 38.dp.toPx(), Offset(size.width * 0.85f, size.height * 0.48f))
-        drawCircle(Color(0xFFCE93D8), 50.dp.toPx(), Offset(size.width * 0.35f, size.height * 0.82f))
-        drawCircle(Color(0xFF80DEEA), 32.dp.toPx(), Offset(size.width * 0.72f, size.height * 0.88f))
+
+        // Large rounded rects (cards / panels)
+        drawRoundRect(
+            color = Color(0xFFE91E63),
+            topLeft = Offset(size.width * 0.55f, size.height * 0.06f),
+            size = androidx.compose.ui.geometry.Size(size.width * 0.38f, size.width * 0.28f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx())
+        )
+        drawRoundRect(
+            color = Color(0xFF2979FF),
+            topLeft = Offset(size.width * 0.05f, size.height * 0.22f),
+            size = androidx.compose.ui.geometry.Size(size.width * 0.42f, size.width * 0.22f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx())
+        )
+        drawRoundRect(
+            color = Color(0xFF00BFA5),
+            topLeft = Offset(size.width * 0.52f, size.height * 0.42f),
+            size = androidx.compose.ui.geometry.Size(size.width * 0.44f, size.width * 0.18f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())
+        )
+
+        // Vibrant orbs
+        drawCircle(Color(0xFFFF6D00), 54.dp.toPx(), Offset(size.width * 0.18f, size.height * 0.10f))
+        drawCircle(Color(0xFFAA00FF), 40.dp.toPx(), Offset(size.width * 0.75f, size.height * 0.28f))
+        drawCircle(Color(0xFFFFD600), 46.dp.toPx(), Offset(size.width * 0.08f, size.height * 0.55f))
+        drawCircle(Color(0xFF00E676), 36.dp.toPx(), Offset(size.width * 0.42f, size.height * 0.72f))
+        drawCircle(Color(0xFFFF1744), 42.dp.toPx(), Offset(size.width * 0.88f, size.height * 0.65f))
+        drawCircle(Color(0xFF00B0FF), 50.dp.toPx(), Offset(size.width * 0.30f, size.height * 0.90f))
+        drawCircle(Color(0xFFFF9100), 32.dp.toPx(), Offset(size.width * 0.68f, size.height * 0.85f))
+
+        // Thin stripe texture
+        val gap = 24.dp.toPx()
+        var y = 0f
+        while (y < size.height) {
+            drawRect(
+                color = Color.White.copy(alpha = 0.03f),
+                topLeft = Offset(0f, y),
+                size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())
+            )
+            y += gap
+        }
     }
 }
