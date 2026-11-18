@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -137,6 +139,7 @@ public fun GlassRangeSlider(
 
     Box(
         modifier = modifier
+            .semantics { contentDescription = "Range slider" }
             .fillMaxWidth()
             .height(totalHeight)
             .alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA)

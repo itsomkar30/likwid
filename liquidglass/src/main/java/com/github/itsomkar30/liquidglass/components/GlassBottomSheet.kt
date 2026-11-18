@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
@@ -171,6 +173,7 @@ public fun GlassBottomSheet(
         // Glass sheet surface
         GlassSurface(
             modifier = modifier
+                .semantics { paneTitle = "Bottom sheet" }
                 .fillMaxWidth()
                 .onSizeChanged { sheetHeightPx = it.height.toFloat() }
                 .graphicsLayer {

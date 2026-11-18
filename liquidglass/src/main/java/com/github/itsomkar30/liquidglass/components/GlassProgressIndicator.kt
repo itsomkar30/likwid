@@ -23,6 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.isUnspecified
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
@@ -86,6 +89,9 @@ public fun GlassLinearProgressIndicator(
 
     GlassSurface(
         modifier = modifier
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
+            }
             .fillMaxWidth()
             .height(GlassProgressDefaults.TrackHeight)
             .drawBehind {
@@ -144,6 +150,7 @@ public fun GlassLinearProgressIndicator(
 
     GlassSurface(
         modifier = modifier
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
             .fillMaxWidth()
             .height(GlassProgressDefaults.TrackHeight)
             .drawBehind {
@@ -218,7 +225,11 @@ public fun GlassCircularProgressIndicator(
     )
 
     Canvas(
-        modifier = modifier.size(GlassCircularProgressDefaults.Size),
+        modifier = modifier
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
+            }
+            .size(GlassCircularProgressDefaults.Size),
     ) {
         val strokePx = strokeWidth.toPx()
         val arcSize = Size(size.width - strokePx, size.height - strokePx)
@@ -293,7 +304,9 @@ public fun GlassCircularProgressIndicator(
     )
 
     Canvas(
-        modifier = modifier.size(GlassCircularProgressDefaults.Size),
+        modifier = modifier
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
+            .size(GlassCircularProgressDefaults.Size),
     ) {
         val strokePx = strokeWidth.toPx()
         val arcSize = Size(size.width - strokePx, size.height - strokePx)

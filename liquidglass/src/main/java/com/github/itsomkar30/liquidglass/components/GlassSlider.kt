@@ -27,6 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -132,6 +137,11 @@ public fun GlassSlider(
 
     Box(
         modifier = modifier
+            .semantics {
+                contentDescription = "Slider"
+                stateDescription = "${(fraction * 100).toInt()} percent"
+                progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+            }
             .fillMaxWidth()
             .height(totalHeight)
             .alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA)

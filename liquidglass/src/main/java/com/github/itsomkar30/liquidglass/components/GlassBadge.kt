@@ -9,6 +9,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isUnspecified
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,7 +64,9 @@ public fun GlassBadge(
     if (count == null) {
         // Dot badge — small circle, no text.
         GlassSurface(
-            modifier = modifier.size(GlassBadgeDefaults.DotSize),
+            modifier = modifier
+                .semantics { contentDescription = "notification" }
+                .size(GlassBadgeDefaults.DotSize),
             cornerRadius = Dp.Infinity,
             shadow = false,
             style = style,
@@ -75,6 +79,7 @@ public fun GlassBadge(
 
         GlassSurface(
             modifier = modifier
+                .semantics { contentDescription = "$count notifications" }
                 .defaultMinSize(
                     minWidth = GlassBadgeDefaults.CountMinWidth,
                     minHeight = GlassBadgeDefaults.CountHeight,

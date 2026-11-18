@@ -27,6 +27,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
@@ -199,6 +203,8 @@ public fun GlassTab(
     val resolvedColor =
         if (contentColor.isUnspecified) GlassTheme.colorScheme.onSurface else contentColor
 
+    val isSelected = selected
+
     val contentAlpha = when {
         !enabled -> DISABLED_CONTENT_ALPHA
         selected -> 1f
@@ -207,6 +213,10 @@ public fun GlassTab(
 
     Box(
         modifier = modifier
+            .semantics {
+                this.selected = isSelected
+                this.role = Role.Tab
+            }
             .height(GlassTabDefaults.Height)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

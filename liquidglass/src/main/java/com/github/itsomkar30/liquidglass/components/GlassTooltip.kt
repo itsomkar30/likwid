@@ -17,6 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
@@ -103,6 +106,7 @@ public fun GlassTooltip(
                     .alpha(tooltipAlpha),
             ) {
                 GlassSurface(
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     cornerRadius = cornerRadius,
                     shadow = true,
                     style = style,

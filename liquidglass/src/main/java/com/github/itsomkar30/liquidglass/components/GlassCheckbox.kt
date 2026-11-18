@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
@@ -85,6 +87,7 @@ public fun GlassCheckbox(
 
     GlassSurface(
         modifier = modifier
+            .semantics { stateDescription = if (checked) "Checked" else "Unchecked" }
             .size(GlassCheckboxDefaults.Size)
             .alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA)
             .clickable(

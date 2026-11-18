@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -91,6 +93,7 @@ public fun GlassSwitch(
 
     Box(
         modifier = modifier
+            .semantics { stateDescription = if (checked) "On" else "Off" }
             .width(GlassSwitchDefaults.TrackWidth)
             .height(GlassSwitchDefaults.TrackHeight)
             .alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA),

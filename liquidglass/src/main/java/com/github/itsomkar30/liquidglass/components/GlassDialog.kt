@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isUnspecified
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
@@ -146,6 +148,7 @@ public fun GlassDialog(
         // Glass dialog surface
         GlassSurface(
             modifier = modifier
+                .semantics { paneTitle = "Dialog" }
                 .graphicsLayer {
                     this.alpha = alpha
                     scaleX = scale
