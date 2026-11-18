@@ -84,7 +84,9 @@ internal fun ExampleApp() {
             selectedIndex = selectedTab,
             onSelect = { selectedTab = it },
             barStyle = LiquidNavBarStyle.Floating,
-            contentColor = Ink,
+            barHeight = 72.dp,
+            maxBarWidth = 420.dp,
+            contentColor = Color.White,
         ) {
             // Inner: LiquidGlassHost for glass widgets (top bar, cards, etc.)
             LiquidGlassHost(
