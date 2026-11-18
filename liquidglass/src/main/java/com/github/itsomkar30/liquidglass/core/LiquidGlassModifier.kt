@@ -43,8 +43,12 @@ public fun Modifier.liquidGlass(
     shadow: Boolean = true,
 ): Modifier = this then LiquidGlassElement(state, cornerRadius, style, shadow)
 
-/** Space around the surface inside its layer: room for the blur reach and the shadow. */
-private val SURFACE_MARGIN = 32.dp
+/**
+ * Shadow offset (8 dp) + shadow reach (20 dp) = maximum shadow extent.
+ * When shadow is off the margin only needs to cover blur + a small safety band.
+ */
+private val SHADOW_MARGIN = 28.dp
+private val SAFETY = 4.dp
 
 internal data class LiquidGlassElement(
     val state: LiquidGlassState,
@@ -138,7 +142,11 @@ internal class LiquidGlassNode(
 
         // Where our top-left corner sits inside the source content.
         val origin = src.localPositionOf(me, Offset.Zero)
-        val m = SURFACE_MARGIN.toPx().roundToInt()
+        // Dynamic margin: shadow-on surfaces need full reach, shadow-off
+        // surfaces (tracks, bars) only need blur radius — much smaller layer.
+        val blurMargin = style.resolvedBlur.toPx()
+        val shadowMargin = if (shadow) SHADOW_MARGIN.toPx() else 0f
+        val m = (maxOf(blurMargin, shadowMargin) + SAFETY.toPx()).roundToInt().coerceAtLeast(4)
         val layerSize = IntSize(w.roundToInt() + 2 * m, h.roundToInt() + 2 * m)
 
         // Replay the source into our own layer, shifted so we sit at (m, m)...

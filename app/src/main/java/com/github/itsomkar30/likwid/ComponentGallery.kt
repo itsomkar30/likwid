@@ -12,9 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -108,79 +107,80 @@ internal fun ComponentGallery(modifier: Modifier = Modifier) {
             background = { GalleryBackdrop() }
         ) {
             // =================== SCROLLABLE GALLERY ===================
-            Column(
+            // LazyColumn: only composes visible items, so off-screen glass
+            // surfaces are removed from the render tree — big GPU savings.
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = 128.dp, bottom = 110.dp)
                     .padding(horizontal = 16.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    top = 128.dp, bottom = 110.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // ───── CARDS ─────
-                Label("CARDS")
-                GlassCard {
+                // Each section is a separate item — glass surfaces off-screen
+                // are removed from the render tree entirely.
+
+                item { Label("CARDS") }
+                item { GlassCard {
                     BasicText("GlassCard", style = title())
                     Spacer(Modifier.height(4.dp))
                     BasicText("Non-clickable container for grouped content.", style = body())
-                }
-                GlassCard(onClick = { buttonTaps++ }) {
+                } }
+                item { GlassCard(onClick = { buttonTaps++ }) {
                     BasicText("Clickable Card", style = title())
                     Spacer(Modifier.height(4.dp))
                     BasicText("Tapped $buttonTaps times. Press to feel the spring.", style = body())
-                }
+                } }
 
-                // ───── BUTTONS ─────
-                Label("BUTTONS")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { Label("BUTTONS") }
+                item { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassButton(text = "Tap me", onClick = { buttonTaps++ })
                     GlassButton(text = "Disabled", onClick = {}, enabled = false)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                } }
+                item { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassIconButton(onClick = { buttonTaps++ }) { Glyph("♥") }
                     GlassIconButton(onClick = { buttonTaps++ }) { Glyph("★") }
                     GlassIconButton(onClick = { buttonTaps++ }) { Glyph("＋") }
-                }
+                } }
 
-                // ───── FABs ─────
-                Label("FLOATING ACTION BUTTONS")
-                Row(
+                item { Label("FLOATING ACTION BUTTONS") }
+                item { Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     GlassSmallFloatingActionButton(onClick = { buttonTaps++ }) { Glyph("＋") }
                     GlassFloatingActionButton(onClick = { buttonTaps++ }) { Glyph("＋") }
-                }
-                GlassExtendedFloatingActionButton(
+                } }
+                item { GlassExtendedFloatingActionButton(
                     onClick = { buttonTaps++ },
                     text = "Create new",
                     icon = { Glyph("＋") }
-                )
+                ) }
 
-                // ───── TEXT INPUT ─────
-                Label("TEXT INPUT")
-                GlassTextField(
+                item { Label("TEXT INPUT") }
+                item { GlassTextField(
                     value = textVal,
                     onValueChange = { textVal = it },
                     placeholder = "Type something...",
                     modifier = Modifier.fillMaxWidth()
-                )
-                GlassSearchBar(
+                ) }
+                item { GlassSearchBar(
                     query = searchVal,
                     onQueryChange = { searchVal = it },
                     placeholder = "Search components...",
                     modifier = Modifier.fillMaxWidth()
-                )
+                ) }
 
-                // ───── SELECTION ─────
-                Label("SELECTION CONTROLS")
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                item { Label("SELECTION CONTROLS") }
+                item { Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicText("Switch", style = body())
                     Spacer(Modifier.width(12.dp))
                     GlassSwitch(checked = switchOn, onCheckedChange = { switchOn = it })
                     Spacer(Modifier.width(8.dp))
                     BasicText(if (switchOn) "ON" else "OFF", style = caption())
-                }
-                Row(
+                } }
+                item { Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -188,23 +188,19 @@ internal fun ComponentGallery(modifier: Modifier = Modifier) {
                     GlassCheckbox(checked = check1, onCheckedChange = { check1 = it })
                     GlassCheckbox(checked = check2, onCheckedChange = { check2 = it })
                     GlassCheckbox(checked = false, onCheckedChange = {}, enabled = false)
-                }
-                Row(
+                } }
+                item { Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     BasicText("Radio", style = body())
                     for (i in 0..2) {
-                        GlassRadioButton(
-                            selected = radio == i,
-                            onClick = { radio = i }
-                        )
+                        GlassRadioButton(selected = radio == i, onClick = { radio = i })
                     }
-                }
+                } }
 
-                // ───── CHIPS ─────
-                Label("CHIPS")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { Label("CHIPS") }
+                item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassChip(label = { BasicText("Glass", style = body()) }, onClick = { })
                     GlassChip(label = { BasicText("Engine", style = body()) }, onClick = { })
                     GlassFilterChip(
@@ -212,37 +208,26 @@ internal fun ComponentGallery(modifier: Modifier = Modifier) {
                         label = { BasicText("Filter", style = body()) },
                         onClick = { filterSelected = !filterSelected }
                     )
-                }
+                } }
 
-                // ───── SLIDER ─────
-                Label("SLIDER")
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                item { Label("SLIDER") }
+                item { Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicText("${(sliderVal * 100).toInt()}%", style = caption(), modifier = Modifier.width(44.dp))
-                    GlassSlider(
-                        value = sliderVal,
-                        onValueChange = { sliderVal = it },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassSlider(value = sliderVal, onValueChange = { sliderVal = it }, modifier = Modifier.weight(1f))
+                } }
+                item { Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicText("Steps", style = caption(), modifier = Modifier.width(44.dp))
-                    GlassSlider(
-                        value = steppedVal,
-                        onValueChange = { steppedVal = it },
-                        steps = 4,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                    GlassSlider(value = steppedVal, onValueChange = { steppedVal = it }, steps = 4, modifier = Modifier.weight(1f))
+                } }
 
-                // ───── PROGRESS ─────
-                Label("PROGRESS INDICATORS")
-                BasicText("Determinate (${(progress * 100).toInt()}%)", style = caption())
-                GlassLinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                BasicText("Indeterminate", style = caption())
-                GlassLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Row(
+                item { Label("PROGRESS INDICATORS") }
+                item { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BasicText("Determinate (${(progress * 100).toInt()}%)", style = caption())
+                    GlassLinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+                    BasicText("Indeterminate", style = caption())
+                    GlassLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                } }
+                item { Row(
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -256,145 +241,83 @@ internal fun ComponentGallery(modifier: Modifier = Modifier) {
                         Spacer(Modifier.height(4.dp))
                         BasicText("Loading", style = caption())
                     }
-                }
+                } }
 
-                // ───── TABS ─────
-                Label("TABS")
-                GlassTabRow(
-                    selectedTabIndex = selectedTab,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    listOf("Home", "Search", "Profile").forEachIndexed { i, title ->
-                        GlassTab(
-                            selected = selectedTab == i,
-                            onClick = { selectedTab = i },
-                            text = {
-                                BasicText(title, style = tabStyle(selectedTab == i))
-                            }
-                        )
+                item { Label("TABS") }
+                item { GlassTabRow(selectedTabIndex = selectedTab, modifier = Modifier.fillMaxWidth()) {
+                    listOf("Home", "Search", "Profile").forEachIndexed { i, t ->
+                        GlassTab(selected = selectedTab == i, onClick = { selectedTab = i },
+                            text = { BasicText(t, style = tabStyle(selectedTab == i)) })
                     }
-                }
+                } }
 
-                // ───── BADGES ─────
-                Label("BADGES")
-                Row(
+                item { Label("BADGES") }
+                item { Row(
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GlassBadge()
-                        Spacer(Modifier.height(4.dp))
-                        BasicText("Dot", style = caption())
+                    for ((count, label) in listOf(null to "Dot", 3 to "Count", 99 to "Large", 1000 to "Max")) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (count != null) GlassBadge(count = count) else GlassBadge()
+                            Spacer(Modifier.height(4.dp))
+                            BasicText(label, style = caption())
+                        }
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GlassBadge(count = 3)
-                        Spacer(Modifier.height(4.dp))
-                        BasicText("Count", style = caption())
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GlassBadge(count = 99)
-                        Spacer(Modifier.height(4.dp))
-                        BasicText("Large", style = caption())
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GlassBadge(count = 1000)
-                        Spacer(Modifier.height(4.dp))
-                        BasicText("Max", style = caption())
-                    }
-                }
+                } }
 
-                // ───── LIST ITEMS ─────
-                Label("LIST ITEMS")
-                GlassListItem(
+                item { Label("LIST ITEMS") }
+                item { GlassListItem(
                     headlineContent = { BasicText("Primary text", style = title()) },
                     supportingContent = { BasicText("Secondary text goes here", style = body()) },
                     leadingContent = {
-                        GlassSurface(
-                            modifier = Modifier.size(40.dp),
-                            cornerRadius = Dp.Infinity,
-                            shadow = false
-                        ) { Glyph("★") }
+                        GlassSurface(Modifier.size(40.dp), cornerRadius = Dp.Infinity, shadow = false) { Glyph("★") }
                     }
-                )
-                GlassListItem(
+                ) }
+                item { GlassListItem(
                     headlineContent = { BasicText("Another item", style = title()) },
-                    trailingContent = {
-                        GlassSwitch(checked = switchOn, onCheckedChange = { switchOn = it })
-                    }
-                )
+                    trailingContent = { GlassSwitch(checked = switchOn, onCheckedChange = { switchOn = it }) }
+                ) }
 
-                // ───── DIVIDER ─────
-                Label("DIVIDER")
-                GlassDivider(modifier = Modifier.fillMaxWidth())
+                item { Label("DIVIDER") }
+                item { GlassDivider(modifier = Modifier.fillMaxWidth()) }
 
-                // ───── SNACKBAR ─────
-                Label("SNACKBAR")
-                GlassSnackbar(
+                item { Label("SNACKBAR") }
+                item { GlassSnackbar(
                     message = "Item archived",
-                    action = {
-                        GlassButton(text = "Undo", onClick = { buttonTaps++ })
-                    }
-                )
+                    action = { GlassButton(text = "Undo", onClick = { buttonTaps++ }) }
+                ) }
 
-                // ───── DROPDOWN MENU ─────
-                Label("DROPDOWN MENU")
-                Box {
+                item { Label("DROPDOWN MENU") }
+                item { Box {
                     GlassButton(text = "Show menu", onClick = { menuExpanded = true })
-                    GlassDropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
-                    ) {
-                        GlassDropdownMenuItem(
-                            text = { BasicText("Option 1", style = body()) },
-                            onClick = { menuExpanded = false }
-                        )
-                        GlassDropdownMenuItem(
-                            text = { BasicText("Option 2", style = body()) },
-                            onClick = { menuExpanded = false }
-                        )
-                        GlassDropdownMenuItem(
-                            text = { BasicText("Option 3", style = body()) },
-                            onClick = { menuExpanded = false },
-                            enabled = false
-                        )
+                    GlassDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        GlassDropdownMenuItem(text = { BasicText("Option 1", style = body()) }, onClick = { menuExpanded = false })
+                        GlassDropdownMenuItem(text = { BasicText("Option 2", style = body()) }, onClick = { menuExpanded = false })
+                        GlassDropdownMenuItem(text = { BasicText("Option 3", style = body()) }, onClick = { menuExpanded = false }, enabled = false)
                     }
-                }
+                } }
 
-                // ───── NAVIGATION RAIL ─────
-                Label("NAVIGATION RAIL")
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(260.dp)
-                ) {
+                item { Label("NAVIGATION RAIL") }
+                item { Box(modifier = Modifier.fillMaxWidth().height(260.dp)) {
                     var railIndex by remember { mutableIntStateOf(0) }
-                    GlassNavigationRail(
-                        modifier = Modifier.align(Alignment.CenterStart)
-                    ) {
+                    GlassNavigationRail(modifier = Modifier.align(Alignment.CenterStart)) {
                         listOf("🏠" to "Home", "🔍" to "Search", "♥" to "Favs").forEachIndexed { i, (icon, label) ->
                             GlassNavigationRailItem(
-                                selected = railIndex == i,
-                                onClick = { railIndex = i },
-                                icon = { Glyph(icon) },
-                                label = { BasicText(label, style = caption()) }
+                                selected = railIndex == i, onClick = { railIndex = i },
+                                icon = { Glyph(icon) }, label = { BasicText(label, style = caption()) }
                             )
                         }
                     }
-                    BasicText(
-                        "Selected: ${listOf("Home", "Search", "Favs")[railIndex]}",
-                        style = body(),
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+                    BasicText("Selected: ${listOf("Home", "Search", "Favs")[railIndex]}", style = body(), modifier = Modifier.align(Alignment.Center))
+                } }
 
-                // ───── OVERLAY TRIGGERS ─────
-                Label("OVERLAYS")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { Label("OVERLAYS") }
+                item { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassButton(text = "Dialog", onClick = { showDialog = true })
                     GlassButton(text = "Bottom Sheet", onClick = { showSheet = true })
-                }
+                } }
 
-                Spacer(Modifier.height(24.dp))
+                item { Spacer(Modifier.height(24.dp)) }
             }
 
             // =================== TOP BAR ===================
