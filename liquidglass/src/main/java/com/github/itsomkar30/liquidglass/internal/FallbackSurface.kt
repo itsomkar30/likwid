@@ -22,7 +22,11 @@ internal fun DrawScope.drawGlassSurfaceFallback(
     shadow: Boolean
 ) {
     val tint = style.tint
-    val fill = (if (style.type == LiquidGlassType.Frosted) 0.34f else 0.16f) * tint.alpha
+    val fill = when (style.type) {
+        LiquidGlassType.Frosted -> 0.34f
+        LiquidGlassType.Clear -> 0.12f
+        LiquidGlassType.Liquid -> 0.16f
+    } * tint.alpha
     val corner = CornerRadius(radius)
 
     if (shadow) {

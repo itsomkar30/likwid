@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,11 +38,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.itsomkar30.liquidglass.components.GlassAlertDialog
+import com.github.itsomkar30.liquidglass.components.GlassCarousel
+import com.github.itsomkar30.liquidglass.components.GlassCarouselItem
+import com.github.itsomkar30.liquidglass.components.GlassCollapsibleTopBar
 import com.github.itsomkar30.liquidglass.components.GlassAvatar
 import com.github.itsomkar30.liquidglass.components.GlassBadge
 import com.github.itsomkar30.liquidglass.components.GlassBottomSheet
@@ -58,6 +62,8 @@ import com.github.itsomkar30.liquidglass.components.GlassFilterChip
 import com.github.itsomkar30.liquidglass.components.GlassFloatingActionButton
 import com.github.itsomkar30.liquidglass.components.GlassIconButton
 import com.github.itsomkar30.liquidglass.components.GlassListItem
+import com.github.itsomkar30.liquidglass.components.GlassNavigationDrawer
+import com.github.itsomkar30.liquidglass.components.GlassNavigationDrawerItem
 import com.github.itsomkar30.liquidglass.components.GlassNavigationRail
 import com.github.itsomkar30.liquidglass.components.GlassNavigationRailItem
 import com.github.itsomkar30.liquidglass.components.GlassRadioButton
@@ -93,70 +99,51 @@ private val InkDim = Color.White.copy(alpha = 0.50f)
 
 @Composable
 internal fun HomeScreen(style: LiquidGlassStyle) {
+    val scrollState = rememberScrollState()
     LiquidGlassHost(style = style, background = { AuroraBackdrop() }) {
-        // Content clipped between docked bar and bottom nav
-        LazyColumn(
-            Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp, bottom = 96.dp).clipToBounds(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        Column(
+            Modifier.fillMaxSize().verticalScroll(scrollState).statusBarsPadding().padding(top = 0.dp, bottom = 96.dp).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
-                GlassSurface(Modifier.fillMaxWidth().height(180.dp), cornerRadius = 32.dp) {
-                    Column(Modifier.padding(28.dp), verticalArrangement = Arrangement.Center) {
-                        BasicText("Likwid", style = TextStyle(Ink, 34.sp, FontWeight.Bold, letterSpacing = 2.sp))
-                        Spacer(Modifier.height(6.dp))
-                        BasicText("Liquid Glass UI for Android", style = TextStyle(InkSoft, 15.sp))
-                        Spacer(Modifier.height(4.dp))
-                        BasicText("50+ Components \u2022 AGSL \u2022 API 24+", style = TextStyle(InkDim, 12.sp))
-                    }
-                }
-            }
-            item {
-                GlassCard(cornerRadius = 22.dp) {
-                    BasicText("Real-Time Refraction", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold))
+            Spacer(Modifier.height(180.dp)) // space for expanded bar
+            GlassSurface(Modifier.fillMaxWidth().height(180.dp), cornerRadius = 32.dp) {
+                Column(Modifier.padding(28.dp), verticalArrangement = Arrangement.Center) {
+                    BasicText("Likwid", style = TextStyle(Ink, 34.sp, FontWeight.Bold, letterSpacing = 2.sp))
+                    Spacer(Modifier.height(6.dp))
+                    BasicText("Liquid Glass UI for Android", style = TextStyle(InkSoft, 15.sp))
                     Spacer(Modifier.height(4.dp))
-                    BasicText("SDF lens with chromatic dispersion.", style = TextStyle(InkSoft, 13.sp))
+                    BasicText("50+ Components \u2022 AGSL \u2022 API 24+", style = TextStyle(InkDim, 12.sp))
                 }
             }
-            item {
-                GlassCard(cornerRadius = 22.dp) {
-                    BasicText("Gyro-Driven Lighting", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold))
-                    Spacer(Modifier.height(4.dp))
-                    BasicText("Tilt your phone \u2014 the highlight follows.", style = TextStyle(InkSoft, 13.sp))
-                }
+            GlassCard(cornerRadius = 22.dp) {
+                BasicText("Real-Time Refraction", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold))
+                Spacer(Modifier.height(4.dp))
+                BasicText("SDF lens with chromatic dispersion.", style = TextStyle(InkSoft, 13.sp))
             }
-            item {
-                GlassCard(cornerRadius = 22.dp) {
-                    BasicText("Touch Bulge", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold))
-                    Spacer(Modifier.height(4.dp))
-                    BasicText("Press a button \u2014 a lens bump appears.", style = TextStyle(InkSoft, 13.sp))
-                }
+            GlassCard(cornerRadius = 22.dp) {
+                BasicText("Gyro-Driven Lighting", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold))
+                Spacer(Modifier.height(4.dp))
+                BasicText("Tilt your phone \u2014 the highlight follows.", style = TextStyle(InkSoft, 13.sp))
             }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlassButton(text = "Get Started", onClick = {}, contentColor = Ink)
-                    GlassIconButton(onClick = {}) { G("\u2764") }
-                    Spacer(Modifier.width(4.dp))
-                    GlassAvatar(Modifier.size(46.dp)) { G("A") }
-                }
+            GlassCard(cornerRadius = 22.dp) {
+                BasicText("Touch Bulge", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold))
+                Spacer(Modifier.height(4.dp))
+                BasicText("Press a button \u2014 a lens bump appears.", style = TextStyle(InkSoft, 13.sp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlassButton(text = "Get Started", onClick = {}, contentColor = Ink)
+                GlassIconButton(onClick = {}) { G("\u2764") }
+                Spacer(Modifier.width(4.dp))
+                GlassAvatar(Modifier.size(46.dp)) { G("A") }
             }
         }
-        // Docked top bar
-        GlassSurface(
-            modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
-            cornerRadius = 0.dp, shadow = false, style = style, contentAlignment = Alignment.BottomCenter,
-        ) {
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().height(52.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(36.dp), Alignment.Center) { G("\u25C9") }
-                Box(Modifier.weight(1f), Alignment.Center) {
-                    BasicText("Likwid", style = TextStyle(Ink, 17.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                BasicText("v1.0", style = TextStyle(InkDim, 11.sp))
-            }
-        }
+        GlassCollapsibleTopBar(
+            title = "Likwid",
+            scrollState = scrollState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            navigationIcon = { G("\u25C9") },
+            actions = { BasicText("v1.0", style = TextStyle(InkDim, 11.sp)) },
+        )
     }
 }
 
@@ -189,6 +176,19 @@ internal fun WidgetsScreen(style: LiquidGlassStyle) {
 
             item { Sec("FAB") }
             item { GlassExtendedFloatingActionButton(onClick = {}, text = "Create", icon = { G("\uFF0B") }) }
+
+            item { Sec("CAROUSEL") }
+            item {
+                GlassCarousel {
+                    repeat(5) { i ->
+                        GlassCarouselItem(
+                            modifier = Modifier.width(220.dp).height(140.dp),
+                        ) {
+                            BasicText("Card ${i + 1}", style = TextStyle(Ink, 18.sp, FontWeight.SemiBold))
+                        }
+                    }
+                }
+            }
 
             item { Sec("CHIP") }
             item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -335,6 +335,31 @@ internal fun OverlaysScreen(style: LiquidGlassStyle, onShowSheet: () -> Unit, on
                 }
                 BasicText("Selected: ${listOf("Home", "Favs", "Settings")[railIdx]}", style = TextStyle(InkSoft, 14.sp), modifier = Modifier.align(Alignment.Center))
             } }
+
+            item { Sec("NAVIGATION DRAWER") }
+            item {
+                var drawerOpen by remember { mutableStateOf(false) }
+                Box(Modifier.fillMaxWidth().height(280.dp)) {
+                    GlassNavigationDrawer(
+                        drawerOpen = drawerOpen,
+                        onClose = { drawerOpen = false },
+                        drawerWidth = 220.dp,
+                        drawerContent = {
+                            listOf("Home" to true, "Profile" to false, "Settings" to false).forEach { (label, sel) ->
+                                GlassNavigationDrawerItem(
+                                    label = { BasicText(label, style = TextStyle(Ink, 14.sp)) },
+                                    selected = sel,
+                                    onClick = { drawerOpen = false },
+                                )
+                            }
+                        },
+                    ) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            GlassButton(text = "Open Drawer", onClick = { drawerOpen = true }, contentColor = Ink)
+                        }
+                    }
+                }
+            }
         }
         GlassTopBar(title = "Overlays", modifier = Modifier.align(Alignment.TopCenter))
     }

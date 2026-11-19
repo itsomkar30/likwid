@@ -46,10 +46,14 @@ public object GlassTheme {
  * Sets [colorScheme], [typography] and [shapes] for every glass widget inside
  * [content]. Parameters default to the current values so you only need to
  * supply the ones you want to change.
+ *
+ * @param darkTheme convenience toggle: when `true` (the default), [GlassColorScheme.dark]
+ *                  is used unless you override [colorScheme] explicitly.
  */
 @Composable
 public fun GlassTheme(
-    colorScheme: GlassColorScheme = GlassTheme.colorScheme,
+    darkTheme: Boolean = true,
+    colorScheme: GlassColorScheme = if (darkTheme) GlassColorScheme.dark() else GlassColorScheme.light(),
     typography: GlassTypography = GlassTheme.typography,
     shapes: GlassShapes = GlassTheme.shapes,
     content: @Composable () -> Unit,

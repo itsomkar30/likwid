@@ -5,6 +5,7 @@ import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.unit.Dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.LiquidGlassType
 import kotlin.math.min
@@ -206,19 +207,33 @@ internal class GlassSurfaceRenderer {
         touchOffsetY: Float = 0f,
     ): androidx.compose.ui.graphics.RenderEffect {
         val dp = density
+        val isClear = style.type == LiquidGlassType.Clear
         val frosted = style.type == LiquidGlassType.Frosted
         val k = if (frosted) 0f else style.refraction.coerceIn(0f, 2f)
         val short = min(w, h)
 
         // Bevel/refraction are capped by the short side so small shapes aren't all rim.
-        val bevel = min((if (frosted) 10f else 16f) * dp, short * 0.3f).coerceAtLeast(2f)
+        val bevelBase = if (style.bevelWidth != Dp.Unspecified) {
+            style.bevelWidth.value * dp
+        } else {
+            (if (frosted) 10f else 16f) * dp
+        }
+        val bevel = min(bevelBase, short * 0.3f).coerceAtLeast(2f)
         val refPx = 110f * dp
         val refract = min(22f * dp * k, 0.7f * short * min(1f, short / refPx))
-        val disp = if (frosted) 0f else 0.10f * k.coerceAtMost(1f)
+        val disp = if (!style.dispersion.isNaN()) {
+            style.dispersion
+        } else {
+            if (frosted) 0f else 0.10f * k.coerceAtMost(1f)
+        }
         val blurPx = style.resolvedBlur.value * dp
-        val tintAmount = (if (frosted) 0.20f else 0.10f) * style.tint.alpha
-        val sat = if (frosted) 1.5f else 1.4f
-        val spec = if (frosted) 0.55f else 1f
+        val tintAmount = when {
+            frosted -> 0.20f * style.tint.alpha
+            isClear -> 0.05f * style.tint.alpha + 0.08f  // fixed dim layer
+            else -> 0.10f * style.tint.alpha
+        }
+        val sat = when { frosted -> 1.5f; isClear -> 1.6f; else -> 1.4f }
+        val spec = when { frosted -> 0.55f; isClear -> 1.2f; else -> 1f }
 
         // Adaptive tap count: small blur needs fewer texture lookups.
         // Liquid default ≈ 5px → 8 taps; Frosted ≈ 35px → 20 taps.

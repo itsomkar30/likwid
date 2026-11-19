@@ -11,18 +11,23 @@ public enum class LiquidGlassType {
     Liquid,
 
     /** Frosted glass: wide blur and a milky tint, no refraction. */
-    Frosted
+    Frosted,
+
+    /** Ultra-clear glass: minimal blur, vibrant colour, bright rim, subtle dim layer. */
+    Clear,
 }
 
 public object LiquidGlassDefaults {
     public val LiquidBlur: Dp = 2.dp
     public val FrostedBlur: Dp = 14.dp
+    public val ClearBlur: Dp = 1.dp
     public val MaxBlur: Dp = 24.dp
 
     /** The blur used for [type] when the caller doesn't pass one. */
     public fun blurFor(type: LiquidGlassType): Dp = when (type) {
         LiquidGlassType.Liquid -> LiquidBlur
         LiquidGlassType.Frosted -> FrostedBlur
+        LiquidGlassType.Clear -> ClearBlur
     }
 }
 
@@ -30,13 +35,15 @@ public object LiquidGlassDefaults {
  * Look of one glass surface. Every glass widget takes one of these, so the
  * whole app can share a single look.
  *
- * @param type [LiquidGlassType.Liquid] or [LiquidGlassType.Frosted].
+ * @param type [LiquidGlassType.Liquid], [LiquidGlassType.Frosted] or [LiquidGlassType.Clear].
  * @param blur blur radius under the glass; [Dp.Unspecified] = the type's default.
  *             Clamped to [LiquidGlassDefaults.MaxBlur].
  * @param refraction lens bending strength, 0 (flat) .. 2. Ignored by Frosted glass.
  * @param tint colour of the glass; its alpha scales the tint amount.
  * @param enableShader false forces the simple fallback look even on API 33+
  *                     (low-end devices, or to compare looks).
+ * @param bevelWidth custom bevel width; [Dp.Unspecified] = computed from glass type.
+ * @param dispersion custom chromatic dispersion; [Float.NaN] = computed from refraction.
  */
 @Immutable
 public class LiquidGlassStyle(
@@ -45,6 +52,8 @@ public class LiquidGlassStyle(
     public val refraction: Float = 1f,
     public val tint: Color = Color.White,
     public val enableShader: Boolean = true,
+    public val bevelWidth: Dp = Dp.Unspecified,
+    public val dispersion: Float = Float.NaN,
 ) {
     /** Blur actually used: the default for [type] if unspecified, clamped to the max. */
     internal val resolvedBlur: Dp
@@ -54,7 +63,9 @@ public class LiquidGlassStyle(
     override fun equals(other: Any?): Boolean =
         other is LiquidGlassStyle && type == other.type && blur == other.blur &&
             refraction == other.refraction && tint == other.tint &&
-            enableShader == other.enableShader
+            enableShader == other.enableShader &&
+            bevelWidth == other.bevelWidth &&
+            dispersion.toBits() == other.dispersion.toBits()
 
     override fun hashCode(): Int {
         var result = type.hashCode()
@@ -62,6 +73,8 @@ public class LiquidGlassStyle(
         result = 31 * result + refraction.hashCode()
         result = 31 * result + tint.hashCode()
         result = 31 * result + enableShader.hashCode()
+        result = 31 * result + bevelWidth.hashCode()
+        result = 31 * result + dispersion.toBits().hashCode()
         return result
     }
 }

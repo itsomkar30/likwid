@@ -78,6 +78,8 @@ public object LiquidGlassNavBarDefaults {
     public fun blurFor(type: LiquidGlassType): Dp = when (type) {
         LiquidGlassType.Liquid -> LiquidBlur
         LiquidGlassType.Frosted -> FrostedBlur
+        LiquidGlassType.Clear -> LiquidBlur
+        else -> LiquidBlur
     }
 }
 
