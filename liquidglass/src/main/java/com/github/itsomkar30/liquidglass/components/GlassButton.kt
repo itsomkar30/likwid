@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.currentLiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.rememberGlassTouchState
 import com.github.itsomkar30.liquidglass.core.requireLiquidGlassState
 
 public object GlassButtonDefaults {
@@ -43,11 +44,13 @@ public fun GlassButton(
     state: LiquidGlassState = requireLiquidGlassState(),
     content: @Composable RowScope.() -> Unit
 ) {
+    val touchState = rememberGlassTouchState()
     GlassSurface(
-        modifier = modifier.glassPress(enabled, onClick),
+        modifier = modifier.glassPress(enabled, onClick, touchState),
         cornerRadius = Dp.Infinity,
         style = style,
-        state = state
+        state = state,
+        touchState = touchState,
     ) {
         Row(
             modifier = Modifier
@@ -98,11 +101,13 @@ public fun GlassIconButton(
     state: LiquidGlassState = requireLiquidGlassState(),
     content: @Composable BoxScope.() -> Unit
 ) {
+    val touchState = rememberGlassTouchState()
     GlassSurface(
-        modifier = modifier.size(size).glassPress(enabled, onClick),
+        modifier = modifier.size(size).glassPress(enabled, onClick, touchState),
         cornerRadius = Dp.Infinity,
         style = style,
-        state = state
+        state = state,
+        touchState = touchState,
     ) {
         Box(Modifier.alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA)) {
             content()

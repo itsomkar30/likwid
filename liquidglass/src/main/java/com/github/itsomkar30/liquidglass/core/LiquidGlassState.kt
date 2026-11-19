@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -28,6 +29,9 @@ public class LiquidGlassState internal constructor(
     internal val layer: GraphicsLayer
 ) {
     internal var sourceCoordinates by mutableStateOf<LayoutCoordinates?>(null)
+
+    /** Light direction for specular highlights; updated by the gravity sensor in [LiquidGlassHost]. */
+    internal var lightDir by mutableStateOf(DEFAULT_LIGHT_DIR)
 }
 
 @Composable

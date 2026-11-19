@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.currentLiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.rememberGlassTouchState
 import com.github.itsomkar30.liquidglass.core.requireLiquidGlassState
 
 /**
@@ -91,12 +92,14 @@ public fun GlassCard(
     state: LiquidGlassState = requireLiquidGlassState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val touchState = rememberGlassTouchState()
     GlassSurface(
-        modifier = modifier.glassPress(enabled, onClick),
+        modifier = modifier.glassPress(enabled, onClick, touchState),
         cornerRadius = cornerRadius,
         shadow = shadow,
         style = style,
         state = state,
+        touchState = touchState,
     ) {
         Column(
             modifier = Modifier

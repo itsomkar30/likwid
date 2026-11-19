@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.currentLiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.rememberGlassTouchState
 import com.github.itsomkar30.liquidglass.core.requireLiquidGlassState
 import com.github.itsomkar30.liquidglass.theme.GlassTheme
 
@@ -72,13 +73,15 @@ public fun GlassChip(
     val resolvedColor =
         if (contentColor.isUnspecified) GlassTheme.colorScheme.onSurface else contentColor
 
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .height(GlassChipDefaults.Height)
-            .glassPress(enabled, onClick),
+            .glassPress(enabled, onClick, touchState),
         cornerRadius = Dp.Infinity,
         style = style,
         state = state,
+        touchState = touchState,
     ) {
         Row(
             modifier = Modifier
@@ -134,13 +137,15 @@ public fun GlassFilterChip(
         if (selectedContentColor.isUnspecified) GlassTheme.colorScheme.primary else selectedContentColor
     val activeColor = if (selected) resolvedSelectedColor else resolvedContentColor
 
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .height(GlassChipDefaults.Height)
-            .glassPress(enabled, onClick),
+            .glassPress(enabled, onClick, touchState),
         cornerRadius = Dp.Infinity,
         style = style,
         state = state,
+        touchState = touchState,
     ) {
         Row(
             modifier = Modifier

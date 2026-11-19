@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassType
+import com.github.itsomkar30.liquidglass.core.rememberSensorLightDir
 import com.github.itsomkar30.liquidglass.internal.GlassSettings
 import com.github.itsomkar30.liquidglass.internal.NavBarLayout
 import com.github.itsomkar30.liquidglass.internal.NavBarShaderRenderer
@@ -138,6 +139,8 @@ public val DefaultLiquidNavItems: List<LiquidNavItem> = listOf(
  * @param maxBarWidth width cap for the floating bar (the docked bar is always full width).
  * @param enableShader set false to force the simple fallback even on API 33+
  *                     (e.g. low-end devices, or to compare looks).
+ * @param enableSensor when true, the gravity sensor drives the specular highlight
+ *                     direction so the glass responds to device tilt.
  */
 @SuppressLint("NewApi") // the shader renderer is only created when SDK_INT >= 33
 @Composable
@@ -156,9 +159,15 @@ public fun LiquidGlassNavBarHost(
     barHeight: Dp = LiquidGlassNavBarDefaults.BarHeight,
     maxBarWidth: Dp = LiquidGlassNavBarDefaults.MaxBarWidth,
     enableShader: Boolean = true,
+    enableSensor: Boolean = true,
     backdrop: @Composable () -> Unit
 ) {
     require(items.isNotEmpty()) { "LiquidGlassNavBarHost needs at least one item" }
+
+    // Sensor-driven light direction for specular highlights
+    val sensorDir by if (enableSensor) rememberSensorLightDir() else remember {
+        mutableStateOf(com.github.itsomkar30.liquidglass.core.DEFAULT_LIGHT_DIR)
+    }
 
     val renderer: NavBarShaderRenderer? = remember(enableShader) {
         if (enableShader && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -227,7 +236,7 @@ public fun LiquidGlassNavBarHost(
                     if (renderer != null) {
                         Modifier.graphicsLayer {
                             val geo = navBarGeometry(size.width, size.height, layout, animX, targetX, press)
-                            renderer.update(this, size.width, size.height, geo, layout, press, settings)
+                            renderer.update(this, size.width, size.height, geo, layout, press, settings, sensorDir.x, sensorDir.y)
                         }
                     } else {
                         Modifier

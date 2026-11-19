@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.currentLiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.rememberGlassTouchState
 import com.github.itsomkar30.liquidglass.core.requireLiquidGlassState
 import com.github.itsomkar30.liquidglass.theme.GlassTheme
 
@@ -73,13 +74,15 @@ public fun GlassFloatingActionButton(
     state: LiquidGlassState = requireLiquidGlassState(),
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .size(size)
-            .glassPress(enabled = true, onClick = onClick),
+            .glassPress(enabled = true, onClick = onClick, touchState = touchState),
         cornerRadius = cornerRadius,
         style = style,
         state = state,
+        touchState = touchState,
         content = content,
     )
 }
@@ -108,13 +111,15 @@ public fun GlassSmallFloatingActionButton(
     state: LiquidGlassState = requireLiquidGlassState(),
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .size(size)
-            .glassPress(enabled = true, onClick = onClick),
+            .glassPress(enabled = true, onClick = onClick, touchState = touchState),
         cornerRadius = cornerRadius,
         style = style,
         state = state,
+        touchState = touchState,
         content = content,
     )
 }
@@ -143,13 +148,15 @@ public fun GlassLargeFloatingActionButton(
     state: LiquidGlassState = requireLiquidGlassState(),
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .size(size)
-            .glassPress(enabled = true, onClick = onClick),
+            .glassPress(enabled = true, onClick = onClick, touchState = touchState),
         cornerRadius = cornerRadius,
         style = style,
         state = state,
+        touchState = touchState,
         content = content,
     )
 }
@@ -182,13 +189,15 @@ public fun GlassExtendedFloatingActionButton(
     val resolvedColor =
         if (contentColor.isUnspecified) GlassTheme.colorScheme.onSurface else contentColor
 
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .height(GlassFabDefaults.ExtendedFabHeight)
-            .glassPress(enabled = true, onClick = onClick),
+            .glassPress(enabled = true, onClick = onClick, touchState = touchState),
         cornerRadius = Dp.Infinity,
         style = style,
         state = state,
+        touchState = touchState,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),

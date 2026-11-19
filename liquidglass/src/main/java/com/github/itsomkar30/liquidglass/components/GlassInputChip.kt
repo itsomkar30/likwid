@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.currentLiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.rememberGlassTouchState
 import com.github.itsomkar30.liquidglass.core.requireLiquidGlassState
 import com.github.itsomkar30.liquidglass.theme.GlassTheme
 
@@ -92,13 +93,15 @@ public fun GlassInputChip(
     val startPadding = if (hasLeadingVisual) 4.dp else 12.dp
     val endPadding = if (onDismiss != null) 8.dp else 12.dp
 
+    val touchState = rememberGlassTouchState()
     GlassSurface(
         modifier = modifier
             .height(GlassInputChipDefaults.Height)
-            .glassPress(enabled, onClick),
+            .glassPress(enabled, onClick, touchState),
         cornerRadius = Dp.Infinity,
         style = style,
         state = state,
+        touchState = touchState,
     ) {
         Row(
             modifier = Modifier

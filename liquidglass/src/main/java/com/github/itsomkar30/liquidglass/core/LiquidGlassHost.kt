@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 
 /** The glass state shared by the glass widgets inside a [LiquidGlassHost]. */
@@ -42,6 +43,9 @@ internal fun currentLiquidGlassStyle(): LiquidGlassStyle = LocalLiquidGlassStyle
  * @param background what the glass refracts and blurs (your screen content).
  * @param style default look for every glass widget inside; a widget can override it.
  * @param state share this state if you also need to use [liquidGlass] yourself.
+ * @param enableSensor when true, the gravity sensor drives the specular highlight
+ *                     direction so the glass responds to device tilt. Set false to
+ *                     save battery or when the effect is not desired.
  */
 @Composable
 public fun LiquidGlassHost(
@@ -49,8 +53,15 @@ public fun LiquidGlassHost(
     modifier: Modifier = Modifier,
     style: LiquidGlassStyle = LiquidGlassStyle(),
     state: LiquidGlassState = rememberLiquidGlassState(),
+    enableSensor: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
+    // Drive the glass highlight from the gravity sensor
+    if (enableSensor) {
+        val sensorDir by rememberSensorLightDir()
+        state.lightDir = sensorDir
+    }
+
     CompositionLocalProvider(
         LocalLiquidGlassState provides state,
         LocalLiquidGlassStyle provides style

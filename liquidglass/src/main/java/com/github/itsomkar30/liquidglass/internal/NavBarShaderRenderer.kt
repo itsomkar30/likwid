@@ -133,20 +133,32 @@ private const val NAV_SHADER_SRC = """
         col = vibrancy(col, mat.y);
         col = mix(col, tintColor, mat.x);
 
+        // Per-pixel adaptive tinting: brighten over dark, dim over light
+        float bgLum = dot(col, float3(0.2126, 0.7152, 0.0722));
+        float adaptMix = smoothstep(0.35, 0.75, bgLum);
+        col = mix(col + float3(0.08), col * float3(0.92), adaptMix);
+
         // Rim light: two symmetric lobes of dot(N, -L) (facing side + inner-wall
-        // reflection), a hairline just inside the edge, glow on the lit side.
+        // reflection), a hairline just inside the edge, wider glow on the lit side.
         float rp = max(px / 3.0, 1.0);
         float facing = dot(n, -lightDir);
-        float lobeF = pow(max(facing, 0.0), 4.5);
-        float lobeB = pow(max(-facing, 0.0), 4.5);
-        float bandW = max(2.0 * rp, min(bevel * 0.3, 2.0 * px));
+        float lobeF = pow(max(facing, 0.0), 3.0);
+        float lobeB = pow(max(-facing, 0.0), 3.0);
+        float bandW = max(4.0 * rp, min(bevel * 0.45, 6.0 * px));
         float depth = max(-d, 0.0);
         float glowIn = clamp((depth - rp) / (2.0 * rp), 0.0, 1.0);
-        float glow = glowIn * pow(clamp(1.0 - (depth - 3.0 * rp) / bandW, 0.0, 1.0), 1.5);
+        float glow = glowIn * pow(clamp(1.0 - (depth - 3.0 * rp) / bandW, 0.0, 1.0), 1.2);
         float hair = clamp(1.0 - abs(d + rp) / (2.0 * rp), 0.0, 1.0);
-        float spec = (hair * 0.70 * (lobeF + lobeB) + glow * 0.10 * lobeF)
+        float spec = (hair * 0.85 * (lobeF + lobeB) + glow * 0.25 * lobeF)
                      * mat.z * (1.0 - 0.35 * pressV);
         col += float3(spec);
+
+        // Moving specular highlight — tracks device tilt
+        float2 specCenter = -lightDir * min(hs.x, hs.y) * 0.35;
+        float specDist2 = dot(p - specCenter, p - specCenter);
+        float specR = max(hs.x, hs.y) * 0.45;
+        float specHighlight = exp(-specDist2 / (specR * specR)) * 0.18 * mat.z;
+        col += float3(1.0, 0.98, 0.94) * specHighlight;
 
         // soft sheen near the top of the glass body
         float tw = max(hs.y * 0.18, px);
@@ -214,7 +226,9 @@ internal class NavBarShaderRenderer {
         geo: NavBarGeometry,
         l: NavBarLayout,
         press: Float,
-        s: GlassSettings
+        s: GlassSettings,
+        lightDirX: Float = 0.866f,
+        lightDirY: Float = 0.5f,
     ) {
         val dp = scope.density
         val frosted = s.frosted
@@ -257,7 +271,7 @@ internal class NavBarShaderRenderer {
         shader.setFloatUniform("press", press)
         shader.setFloatUniform("indMagnify", 0.01f + 0.085f * press)
         shader.setFloatUniform("tintColor", s.tint.red, s.tint.green, s.tint.blue)
-        shader.setFloatUniform("lightDir", 0.866f, 0.5f)
+        shader.setFloatUniform("lightDir", lightDirX, lightDirY)
         shader.setFloatUniform("barLens", barBevel, barRefract, barDisp, barBlur)
         shader.setFloatUniform("barMat", barTint, barSat, barSpec)
         shader.setFloatUniform("indLens", indBevel, indRefract, indDisp, indBlur)

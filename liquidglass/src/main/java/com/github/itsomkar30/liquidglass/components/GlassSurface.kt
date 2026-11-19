@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.itsomkar30.liquidglass.core.GlassTouchState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassState
 import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
 import com.github.itsomkar30.liquidglass.core.currentLiquidGlassStyle
@@ -23,6 +24,7 @@ import com.github.itsomkar30.liquidglass.core.requireLiquidGlassState
  * @param contentAlignment where [content] sits inside the surface.
  * @param shadow draw a soft drop shadow.
  * @param style look of the glass; defaults to the host's style.
+ * @param touchState optional touch state for a press-local bulge in the shader.
  */
 @Composable
 public fun GlassSurface(
@@ -32,10 +34,11 @@ public fun GlassSurface(
     shadow: Boolean = true,
     style: LiquidGlassStyle = currentLiquidGlassStyle(),
     state: LiquidGlassState = requireLiquidGlassState(),
+    touchState: GlassTouchState? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
-        modifier = modifier.liquidGlass(state, cornerRadius, style, shadow),
+        modifier = modifier.liquidGlass(state, cornerRadius, style, shadow, touchState),
         contentAlignment = contentAlignment,
         content = content
     )

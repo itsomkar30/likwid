@@ -33,6 +33,8 @@ private const val GLASS_SURFACE_SRC = """
     uniform float2 lightDir;
     uniform float3 shadowCfg;    // alpha, y offset px, reach px; alpha 0 = off
     uniform float  blurTaps;     // 4..20: fewer taps = faster, set by blur size
+    uniform float2 touchPos;     // touch position relative to shape centre, px
+    uniform float  touchPress;   // 0..1 animated press amount
 
     float sdRoundedBox(float2 p, float2 b, float r) {
         float2 q = abs(p) - (b - float2(r));
@@ -107,6 +109,17 @@ private const val GLASS_SURFACE_SRC = """
         // inward refraction: the rim shows a compressed mirror of the interior
         float2 off = -n * (slope * lens.y);
         float disp = lens.z * slope;
+
+        // Touch-local bulge: Gaussian bump at the press point creates local
+        // magnification, pulling pixels toward the touch.
+        float2 delta = p - touchPos;
+        float touchDist2 = dot(delta, delta);
+        float bulgeR = max(halfSize.x, halfSize.y) * 0.7;
+        float bulge = touchPress * exp(-touchDist2 / max(bulgeR * bulgeR, 1.0));
+        off += -delta * bulge * 0.5;
+        // Also magnify toward centre (zoom effect)
+        off += -p * bulge * 0.06;
+
         float2 c0 = coord + off;
 
         float3 col;
@@ -121,18 +134,36 @@ private const val GLASS_SURFACE_SRC = """
         col = vibrancy(col, mat.y);
         col = mix(col, tintColor, mat.x);
 
+        // Per-pixel adaptive tinting: brighten glass over dark backgrounds,
+        // dim over light. Smooth transition avoids harsh flipping.
+        float bgLum = dot(col, float3(0.2126, 0.7152, 0.0722));
+        float adaptMix = smoothstep(0.35, 0.75, bgLum);
+        col = mix(col + float3(0.08), col * float3(0.92), adaptMix);
+
+        // Bright glow at the touch point so the bulge is visually obvious
+        col += float3(1.0, 0.97, 0.90) * bulge * 0.18;
+
         // Rim light: two symmetric lobes of dot(N, -L), hairline just inside
-        // the edge, glow on the lit side ("rp" = reference library's pixel).
+        // the edge, wider glow on the lit side so the sensor-driven light
+        // direction change is clearly visible.
         float rp = max(px / 3.0, 1.0);
         float facing = dot(n, -lightDir);
-        float lobeF = pow(max(facing, 0.0), 4.5);
-        float lobeB = pow(max(-facing, 0.0), 4.5);
-        float bandW = max(2.0 * rp, min(bevel * 0.3, 2.0 * px));
+        float lobeF = pow(max(facing, 0.0), 3.0);
+        float lobeB = pow(max(-facing, 0.0), 3.0);
+        float bandW = max(4.0 * rp, min(bevel * 0.45, 6.0 * px));
         float depth = max(-d, 0.0);
         float glowIn = clamp((depth - rp) / (2.0 * rp), 0.0, 1.0);
-        float glow = glowIn * pow(clamp(1.0 - (depth - 3.0 * rp) / bandW, 0.0, 1.0), 1.5);
+        float glow = glowIn * pow(clamp(1.0 - (depth - 3.0 * rp) / bandW, 0.0, 1.0), 1.2);
         float hair = clamp(1.0 - abs(d + rp) / (2.0 * rp), 0.0, 1.0);
-        col += float3((hair * 0.70 * (lobeF + lobeB) + glow * 0.10 * lobeF) * mat.z);
+        col += float3((hair * 0.85 * (lobeF + lobeB) + glow * 0.25 * lobeF) * mat.z);
+
+        // Moving specular highlight — a bright patch that tracks device tilt
+        // so the effect is unmistakable when rotating the phone.
+        float2 specCenter = -lightDir * min(halfSize.x, halfSize.y) * 0.35;
+        float specDist2 = dot(p - specCenter, p - specCenter);
+        float specR = max(halfSize.x, halfSize.y) * 0.45;
+        float specHighlight = exp(-specDist2 / (specR * specR)) * 0.18 * mat.z;
+        col += float3(1.0, 0.98, 0.94) * specHighlight;
 
         // soft sheen near the top of the glass body
         float tw = max(halfSize.y * 0.18, px);
@@ -154,6 +185,9 @@ internal class GlassSurfaceRenderer {
      * @param layerW/layerH size of the layer the effect is applied to (surface + margin), px
      * @param w/h size of the glass surface itself, px
      * @param margin px between the layer edge and the surface edge
+     * @param lightDirX/lightDirY unit vector for the specular light direction (sensor-driven)
+     * @param touchPress 0..1 animated press amount for the touch-local bulge effect
+     * @param touchOffsetX/touchOffsetY touch position relative to surface top-left, px
      */
     fun effect(
         layerW: Float,
@@ -164,7 +198,12 @@ internal class GlassSurfaceRenderer {
         radius: Float,
         density: Float,
         style: LiquidGlassStyle,
-        shadow: Boolean
+        shadow: Boolean,
+        lightDirX: Float = 0.866f,
+        lightDirY: Float = 0.5f,
+        touchPress: Float = 0f,
+        touchOffsetX: Float = 0f,
+        touchOffsetY: Float = 0f,
     ): androidx.compose.ui.graphics.RenderEffect {
         val dp = density
         val frosted = style.type == LiquidGlassType.Frosted
@@ -199,13 +238,16 @@ internal class GlassSurfaceRenderer {
         shader.setFloatUniform("lens", bevel, refract, disp, blurPx)
         shader.setFloatUniform("mat", tintAmount, sat, spec)
         shader.setFloatUniform("tintColor", style.tint.red, style.tint.green, style.tint.blue)
-        shader.setFloatUniform("lightDir", 0.866f, 0.5f)
+        shader.setFloatUniform("lightDir", lightDirX, lightDirY)
         shader.setFloatUniform(
             "shadowCfg",
             if (shadow) 0.22f else 0f,
             8f * dp,
             20f * dp
         )
+        // Touch position is relative to shape centre in the shader
+        shader.setFloatUniform("touchPos", touchOffsetX - w / 2f, touchOffsetY - h / 2f)
+        shader.setFloatUniform("touchPress", touchPress)
 
         return RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
     }
