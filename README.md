@@ -6,15 +6,12 @@ A pure Compose UI component library that brings Apple-style liquid glass effects
 
 ## Setup
 
-Add the `:liquidglass` module to your project:
+Add the dependency from Maven Central:
 
 ```kotlin
-// settings.gradle.kts
-include(":liquidglass")
-
-// app/build.gradle.kts
+// build.gradle.kts
 dependencies {
-    implementation(project(":liquidglass"))
+    implementation("io.github.itsomkar30:liquidglass:1.0.0")
 }
 ```
 
@@ -92,7 +89,10 @@ Pass a style to `LiquidGlassHost` to set the default, or override per-widget.
 | `GlassButton` | Text button with spring press |
 | `GlassIconButton` | Round icon button |
 | `GlassIconToggleButton` | Toggleable icon with scale pulse |
-| `GlassFloatingActionButton` | Standard / Small / Large / Extended FAB |
+| `GlassFloatingActionButton` | Standard 56dp FAB |
+| `GlassSmallFloatingActionButton` | Small 40dp FAB |
+| `GlassLargeFloatingActionButton` | Large 96dp FAB |
+| `GlassExtendedFloatingActionButton` | Pill FAB with icon + text label |
 
 ### Input
 | Component | Description |
@@ -192,4 +192,18 @@ The engine records your background into a `GraphicsLayer`, then each glass surfa
 
 ## License
 
-[Add your license here]
+```
+Copyright 2026 Omkar P
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
