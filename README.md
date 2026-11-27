@@ -1,12 +1,24 @@
 # LiquidGlass
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.itsomkar30/liquidglass)](https://central.sonatype.com/artifact/io.github.itsomkar30/liquidglass)
-[![API](https://img.shields.io/badge/API-24%2B-brightgreen)](https://android-arsenal.com/api?level=24)
+[![API](https://img.shields.io/badge/API-33%2B%20visual%20%7C%2024%2B%20fallback-brightgreen)](#api-levels)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
 A Jetpack Compose library that brings iOS-style liquid glass effects to Android. Powered by real-time AGSL shaders — refraction, blur, dispersion, and rim lighting with zero image assets.
 
-**35+ components** · **API 24+** · **Zero Material dependency**
+**35+ components** · **Zero Material dependency**
+
+---
+
+## API Levels
+
+| API | Behavior |
+|---|---|
+| **33+** | Full liquid glass effect — AGSL shader with refraction, chromatic dispersion, and rim lighting |
+| **31 – 32** | GPU blur fallback — real backdrop blur, no refraction |
+| **24 – 30** | Translucent tinted surface — same shape and layout, no blur |
+
+The library installs and runs on API 24+, but the **visual liquid glass effect requires API 33 minimum**. All fallbacks are automatic — no code changes needed.
 
 ---
 
@@ -24,14 +36,109 @@ dependencies {
 
 ---
 
+## Imports
+
+The SDK is split into four packages. Import from the relevant one based on what you're using.
+
+**Core engine** — host, style, state, and low-level modifier:
+```kotlin
+import com.github.itsomkar30.liquidglass.core.LiquidGlassHost
+import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.LiquidGlassType
+import com.github.itsomkar30.liquidglass.core.LiquidGlassDefaults
+import com.github.itsomkar30.liquidglass.core.LiquidGlassState
+import com.github.itsomkar30.liquidglass.core.rememberLiquidGlassState
+import com.github.itsomkar30.liquidglass.core.liquidGlass
+import com.github.itsomkar30.liquidglass.core.liquidGlassSource
+import com.github.itsomkar30.liquidglass.core.GlassTouchState
+import com.github.itsomkar30.liquidglass.core.rememberGlassTouchState
+```
+
+**Theme** — colors, typography, shapes:
+```kotlin
+import com.github.itsomkar30.liquidglass.theme.GlassTheme
+import com.github.itsomkar30.liquidglass.theme.GlassColorScheme
+import com.github.itsomkar30.liquidglass.theme.GlassTypography
+import com.github.itsomkar30.liquidglass.theme.GlassShapes
+```
+
+**Components** — all 35+ UI components:
+```kotlin
+// Layout & navigation
+import com.github.itsomkar30.liquidglass.components.GlassScaffold
+import com.github.itsomkar30.liquidglass.components.GlassTopBar
+import com.github.itsomkar30.liquidglass.components.GlassCollapsibleTopBar
+import com.github.itsomkar30.liquidglass.components.GlassBottomAppBar
+import com.github.itsomkar30.liquidglass.components.GlassNavigationDrawer
+import com.github.itsomkar30.liquidglass.components.GlassNavigationRail
+import com.github.itsomkar30.liquidglass.components.GlassTabRow
+import com.github.itsomkar30.liquidglass.components.GlassAdaptiveNavigation
+
+// Surfaces
+import com.github.itsomkar30.liquidglass.components.GlassSurface
+import com.github.itsomkar30.liquidglass.components.GlassCard
+import com.github.itsomkar30.liquidglass.components.GlassCarousel
+import com.github.itsomkar30.liquidglass.components.GlassAvatar
+
+// Buttons
+import com.github.itsomkar30.liquidglass.components.GlassButton
+import com.github.itsomkar30.liquidglass.components.GlassIconButton
+import com.github.itsomkar30.liquidglass.components.GlassIconToggleButton
+import com.github.itsomkar30.liquidglass.components.GlassFloatingActionButton
+import com.github.itsomkar30.liquidglass.components.GlassSmallFloatingActionButton
+import com.github.itsomkar30.liquidglass.components.GlassLargeFloatingActionButton
+import com.github.itsomkar30.liquidglass.components.GlassExtendedFloatingActionButton
+
+// Input
+import com.github.itsomkar30.liquidglass.components.GlassTextField
+import com.github.itsomkar30.liquidglass.components.GlassSearchBar
+import com.github.itsomkar30.liquidglass.components.GlassSlider
+import com.github.itsomkar30.liquidglass.components.GlassRangeSlider
+import com.github.itsomkar30.liquidglass.components.GlassSwitch
+import com.github.itsomkar30.liquidglass.components.GlassCheckbox
+import com.github.itsomkar30.liquidglass.components.GlassRadioButton
+
+// Selection
+import com.github.itsomkar30.liquidglass.components.GlassChip
+import com.github.itsomkar30.liquidglass.components.GlassFilterChip
+import com.github.itsomkar30.liquidglass.components.GlassInputChip
+import com.github.itsomkar30.liquidglass.components.GlassSegmentedButton
+
+// Overlays & feedback
+import com.github.itsomkar30.liquidglass.components.GlassDialog
+import com.github.itsomkar30.liquidglass.components.GlassAlertDialog
+import com.github.itsomkar30.liquidglass.components.GlassBottomSheet
+import com.github.itsomkar30.liquidglass.components.GlassDropdownMenu
+import com.github.itsomkar30.liquidglass.components.GlassSnackbar
+import com.github.itsomkar30.liquidglass.components.GlassTooltip
+import com.github.itsomkar30.liquidglass.components.GlassLinearProgressIndicator
+import com.github.itsomkar30.liquidglass.components.GlassCircularProgressIndicator
+import com.github.itsomkar30.liquidglass.components.GlassBadge
+
+// Utility
+import com.github.itsomkar30.liquidglass.components.GlassDivider
+import com.github.itsomkar30.liquidglass.components.GlassVerticalDivider
+import com.github.itsomkar30.liquidglass.components.GlassListItem
+```
+
+**Navbar** — shader-rendered navigation bar:
+```kotlin
+import com.github.itsomkar30.liquidglass.navbar.LiquidGlassNavBarHost
+```
+
+---
+
 ## Quick Start
 
 Wrap your screen in `LiquidGlassHost`. It records the background so glass components can refract it in real time.
 
 ```kotlin
+import com.github.itsomkar30.liquidglass.core.LiquidGlassHost
+import com.github.itsomkar30.liquidglass.components.GlassTopBar
+import com.github.itsomkar30.liquidglass.components.GlassButton
+
 LiquidGlassHost(
     background = {
-        // Any composable — image, gradient, your screen content
         Image(
             painter = painterResource(R.drawable.background),
             contentDescription = null,
@@ -60,21 +167,14 @@ LiquidGlassHost(
 `GlassTheme` works like `MaterialTheme` — wrap your app once and all components inherit colors, typography, and shapes.
 
 ```kotlin
+import com.github.itsomkar30.liquidglass.theme.GlassTheme
+import com.github.itsomkar30.liquidglass.theme.GlassColorScheme
+
 GlassTheme(darkTheme = true) { // or false for light
     LiquidGlassHost(background = { ... }) {
         // All glass components read from GlassTheme
     }
 }
-```
-
-Custom colors:
-
-```kotlin
-GlassTheme(
-    colorScheme = GlassColorScheme.dark().copy(
-        primary = Color(0xFF6EC6FF)
-    )
-) { ... }
 ```
 
 ---
@@ -84,10 +184,12 @@ GlassTheme(
 Control the look of every surface with `LiquidGlassStyle`. Set it on `LiquidGlassHost` for a global default, or override per component.
 
 ```kotlin
-// Three built-in materials
-LiquidGlassStyle(type = LiquidGlassType.Liquid)   // Refraction + rim light (default)
-LiquidGlassStyle(type = LiquidGlassType.Frosted)  // Wide blur + milky tint
-LiquidGlassStyle(type = LiquidGlassType.Clear)    // Vibrant, minimal blur
+import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.LiquidGlassType
+
+LiquidGlassStyle(type = LiquidGlassType.Liquid)   // Refraction + rim light — API 33+ (default)
+LiquidGlassStyle(type = LiquidGlassType.Frosted)  // Wide blur + milky tint — API 31+
+LiquidGlassStyle(type = LiquidGlassType.Clear)    // Vibrant, minimal blur — API 33+
 
 // Fine-tune any parameter
 LiquidGlassStyle(
@@ -103,6 +205,20 @@ LiquidGlassStyle(
 ## Full Screen Example
 
 ```kotlin
+import com.github.itsomkar30.liquidglass.core.LiquidGlassHost
+import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.LiquidGlassType
+import com.github.itsomkar30.liquidglass.theme.GlassTheme
+import com.github.itsomkar30.liquidglass.components.GlassScaffold
+import com.github.itsomkar30.liquidglass.components.GlassTopBar
+import com.github.itsomkar30.liquidglass.components.GlassBottomAppBar
+import com.github.itsomkar30.liquidglass.components.GlassIconButton
+import com.github.itsomkar30.liquidglass.components.GlassFloatingActionButton
+import com.github.itsomkar30.liquidglass.components.GlassSearchBar
+import com.github.itsomkar30.liquidglass.components.GlassCard
+import com.github.itsomkar30.liquidglass.components.GlassChip
+import com.github.itsomkar30.liquidglass.components.GlassFilterChip
+
 @Composable
 fun HomeScreen() {
     var searchQuery by remember { mutableStateOf("") }
@@ -120,14 +236,12 @@ fun HomeScreen() {
             style = LiquidGlassStyle(type = LiquidGlassType.Liquid)
         ) {
             GlassScaffold(
-                topBar = {
-                    GlassTopBar(title = "Discover")
-                },
+                topBar = { GlassTopBar(title = "Discover") },
                 bottomBar = {
                     GlassBottomAppBar {
-                        GlassIconButton(onClick = { }) { /* Home */ }
-                        GlassIconButton(onClick = { }) { /* Search */ }
-                        GlassIconButton(onClick = { }) { /* Profile */ }
+                        GlassIconButton(onClick = { }) { /* Home icon */ }
+                        GlassIconButton(onClick = { }) { /* Search icon */ }
+                        GlassIconButton(onClick = { }) { /* Profile icon */ }
                     }
                 },
                 floatingActionButton = {
@@ -173,6 +287,11 @@ fun HomeScreen() {
 Apply glass to any composable using the `liquidGlass` modifier directly.
 
 ```kotlin
+import com.github.itsomkar30.liquidglass.core.liquidGlass
+import com.github.itsomkar30.liquidglass.core.rememberLiquidGlassState
+import com.github.itsomkar30.liquidglass.core.LiquidGlassStyle
+import com.github.itsomkar30.liquidglass.core.LiquidGlassType
+
 Box(
     modifier = Modifier
         .size(160.dp)
@@ -188,25 +307,13 @@ Box(
 
 ---
 
-## Components
-
-| Category | Components |
-|---|---|
-| Layout | `GlassScaffold` `GlassTopBar` `GlassCollapsibleTopBar` `GlassBottomAppBar` |
-| Navigation | `GlassNavigationDrawer` `GlassNavigationRail` `GlassTabRow` `GlassAdaptiveNavigation` `LiquidGlassNavBarHost` |
-| Surfaces | `GlassSurface` `GlassCard` `GlassCarousel` `GlassAvatar` |
-| Buttons | `GlassButton` `GlassIconButton` `GlassIconToggleButton` `GlassFloatingActionButton` `GlassSmallFloatingActionButton` `GlassLargeFloatingActionButton` `GlassExtendedFloatingActionButton` |
-| Input | `GlassTextField` `GlassSearchBar` `GlassSlider` `GlassRangeSlider` `GlassSwitch` `GlassCheckbox` `GlassRadioButton` |
-| Selection | `GlassChip` `GlassFilterChip` `GlassInputChip` `GlassSegmentedButton` |
-| Overlays | `GlassDialog` `GlassAlertDialog` `GlassBottomSheet` `GlassDropdownMenu` `GlassSnackbar` `GlassTooltip` |
-| Feedback | `GlassLinearProgressIndicator` `GlassCircularProgressIndicator` `GlassBadge` |
-| Utility | `GlassDivider` `GlassVerticalDivider` `GlassListItem` |
-
----
-
 ## Fallback Behavior
 
-On devices below API 33 (no AGSL), every component automatically uses a translucent tinted surface with the same shape, shadow, and layout. No code changes needed.
+| API | What you see |
+|---|---|
+| 33+ | Full AGSL shader — refraction, dispersion, rim light |
+| 31–32 | Real GPU blur via `RenderEffect`, no refraction |
+| 24–30 | Translucent tinted surface, same shape and layout |
 
 Force fallback for testing on any device:
 
@@ -218,8 +325,9 @@ LiquidGlassStyle(enableShader = false)
 
 ## Requirements
 
-- **Min SDK:** 24
-- **Compile SDK:** 37
+- **Full glass effect:** API 33+
+- **GPU blur only:** API 31–32
+- **Installs and runs:** API 24+
 - **Kotlin:** 2.2.10+
 - **Compose BOM:** 2026.02.01+
 - **Dependencies:** `compose.ui` + `compose.foundation` only
